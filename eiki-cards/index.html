@@ -54,6 +54,7 @@ button:focus-visible{outline:2px solid #161616;outline-offset:2px}
 /* 手書きフォント：花とちょうちょは端末に入っているものを使う（ファイルは同梱しない）。1ウエイトなので太字は使わず、大きさと縁取りで強弱をつける */
 @font-face{font-family:"HanaChou";src:local("花とちょうちょ"),local("HanaToChoucho"),local("Hanatotyoutyo"),local("hanatotyoutyo"),local("花とちょうちょ Regular")}
 body.f-hana .card{font-family:"HanaChou","Zen Kaku Gothic New",sans-serif}
+body.f-hana.hana-file .card{font-family:"HanaFile","HanaChou","Zen Kaku Gothic New",sans-serif}
 body.f-yomogi .card{font-family:"Yomogi","Zen Kaku Gothic New",sans-serif}
 body.f-hana .card *,body.f-yomogi .card *{font-weight:400!important}
 body.f-hana .c-num,body.f-yomogi .c-num,body.f-hana .c-big,body.f-yomogi .c-big{-webkit-text-stroke:4px currentColor;letter-spacing:0}
@@ -71,11 +72,12 @@ footer{max-width:1180px;margin:0 auto;padding:20px 16px 50px;font-size:13px;opac
  <div class="fsel" role="group" aria-label="カードのフォント">フォント
   <button data-f="" aria-pressed="true">ゴシック</button>
   <button data-f="hana" aria-pressed="false">花とちょうちょ</button>
+  <input type="file" id="ffile" accept=".ttf,.otf,.ttc,font/ttf,font/otf" hidden>
   <button data-f="yomogi" aria-pressed="false">よもぎ（無料の手書き）</button>
  </div>
  <button id="all">ぜんぶ保存</button>
  <span class="st" id="st"></span>
- <p>カードは1080×1350pxの画像で保存できます。「花とちょうちょ」は、このページを開いている端末にフォントが入っているときだけ使えます（有料フォントなので、ページには含めていません）。写真は年表から引いた候補を「◀ ▶」で切り替え、「↑ ↓」で写す位置を調整できます。リリースはすべて載せ、出来事が多い時期はEIKIの出来事を4件、記録を3件までに絞っています。</p>
+ <p>カードは1080×1350pxの画像で保存できます。「花とちょうちょ」を押すと、フォントのファイル（hanatotyoutyo フォルダの中の .ttf か .otf）を選べます。ファイルはこの端末の中で読むだけで、どこにも送られません。一度選ぶと、この端末のこのブラウザでは次から自動で使えます。写真は年表から引いた候補を「◀ ▶」で切り替え、「↑ ↓」で写す位置を調整できます。リリースはすべて載せ、出来事が多い時期はEIKIの出来事を4件、記録を3件までに絞っています。</p>
 </div>
 <div class="grid" id="grid"></div>
 <footer id="foot"></footer>
@@ -218,20 +220,40 @@ document.getElementById('grid').addEventListener('click',async ev=>{
 });
 document.getElementById('all').addEventListener('click',async()=>{for(const w of W){st.textContent=`保存中… ${w.id}`;try{await save(w.id)}catch(e){}await new Promise(r=>setTimeout(r,500))}st.textContent='保存しました'});
 
-/* font switch */
+/* font switch：花とちょうちょは、端末に入っているもの → 以前選んだファイル → いま選ぶファイル の順で使う */
 const hasFont=name=>{const c=document.createElement('canvas').getContext('2d');const s='あいうえお花とちょうちょ1300';c.font='40px monospace';const a=c.measureText(s).width;c.font=`40px "${name}",monospace`;return c.measureText(s).width!==a};
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('eikiCards',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbGet=async k=>{const db=await IDB();return new Promise(r=>{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})};
+const idbPut=async(k,v)=>{const db=await IDB();return new Promise(r=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(v,k);tx.oncomplete=()=>r();tx.onerror=()=>r()})};
+let hanaReady=false;
+async function useFontBlob(blob){
+ const url=URL.createObjectURL(blob);
+ const s=document.createElement('style');s.textContent=`@font-face{font-family:"HanaFile";src:url(${url})}`;document.head.appendChild(s);
+ await document.fonts.load('40px "HanaFile"','花とちょうちょ');
+ if(!hasFont('HanaFile'))throw new Error('フォントとして読み込めませんでした');
+ document.body.classList.add('hana-file');hanaReady=true;
+}
+async function ensureHana(){
+ if(hanaReady)return true;
+ try{await document.fonts.load('40px "HanaChou"','花とちょうちょ')}catch(_){}
+ if(hasFont('HanaChou')){hanaReady=true;return true}
+ try{const b=await idbGet('hana');if(b){await useFontBlob(b);return true}}catch(_){}
+ return false;
+}
+const ffile=document.getElementById('ffile');
 const fbs=[...document.querySelectorAll('.fsel button')];
+function setFont(f){fbs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));document.body.classList.remove('f-hana','f-yomogi');if(f)document.body.classList.add('f-'+f);st.textContent='';try{localStorage.setItem('eikiCardFont',f)}catch(_){}}
+ffile.addEventListener('change',async()=>{const fl=ffile.files[0];if(!fl)return;
+ try{await useFontBlob(fl);try{await idbPut('hana',fl)}catch(_){}setFont('hana');st.textContent=`「${fl.name}」を使っています`}
+ catch(e){st.textContent=`「${fl.name}」は読み込めませんでした。.ttf か .otf のファイルを選んでください。`}
+ ffile.value='';});
 fbs.forEach(b=>b.addEventListener('click',async()=>{
  const f=b.dataset.f;
- if(f==='hana'){try{await document.fonts.load('40px "HanaChou"','花とちょうちょ')}catch(_){}
-  if(!hasFont('HanaChou')){st.textContent='この端末に「花とちょうちょ」が見つかりませんでした。フォントを入れたパソコンで開いてください。';return}}
+ if(f==='hana'){if(!(await ensureHana())){st.textContent='フォントのファイルを選んでください（hanatotyoutyo フォルダの中の .ttf / .otf）';ffile.click();return}}
  if(f==='yomogi'){try{await document.fonts.load('40px "Yomogi"','あ')}catch(_){}}
- fbs.forEach(x=>x.setAttribute('aria-pressed',x===b));
- document.body.classList.remove('f-hana','f-yomogi');if(f)document.body.classList.add('f-'+f);
- st.textContent='';
- try{localStorage.setItem('eikiCardFont',f)}catch(_){}
+ setFont(f);
 }));
-try{const f=localStorage.getItem('eikiCardFont');if(f){const b=fbs.find(x=>x.dataset.f===f);b&&b.click()}}catch(_){}
+(async()=>{try{const f=localStorage.getItem('eikiCardFont');if(f==='hana'){if(await ensureHana())setFont('hana')}else if(f)setFont(f)}catch(_){}})();
 W.forEach(w=>paint(w.id));
 new ResizeObserver(fit).observe(document.getElementById('grid'));fit();
 document.getElementById('foot').textContent=`出来事と写真は「MAZZEL年表」（非公式ファンサイト、${N.updated}更新）から、開いたときに読み込んでいます。カードの色は各曲のジャケット画像から取りました。`;
