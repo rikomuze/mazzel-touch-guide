@@ -67,7 +67,7 @@ body.f-hana .c-col h3,body.f-yomogi .c-col h3{font-size:22px}
 .cover .c-hb{margin:26px 0 0;font-size:104px;line-height:1.02;font-weight:900;letter-spacing:-1px}
 .cover .c-today{margin:26px 0 0;font-size:40px;line-height:1.2;font-weight:700}
 .cover .c-tn{font-size:96px;font-weight:900;letter-spacing:-2px;margin:0 6px;vertical-align:-4px}
-.cover .c-ph{height:600px;margin-top:40px}
+.cover .c-ph{height:740px;margin-top:44px}
 body.f-hana .c-hb,body.f-yomogi .c-hb{-webkit-text-stroke:2px currentColor}
 body.f-hana .c-tn,body.f-yomogi .c-tn{-webkit-text-stroke:2.5px currentColor}
 .ctl .own{font-size:13px}
@@ -182,8 +182,7 @@ W.forEach((w,i)=>{
    ${bday?`<h2 class="c-hb">HAPPY BIRTHDAY<br>EIKI！！</h2>`:''}
    <p class="c-today">今日はデビューから<span class="c-tn">${TN}</span>日目</p>
    <div class="c-ph" data-ph></div>
-   <div style="flex:1"></div>
-   <div class="c-ft"><span>MAZZEL EIKI · 100日ごと</span><span>${pageNo}</span></div>`;
+   <div style="flex:1"></div>`;
  }else{
   const rel=inW.filter(isRel);
   const ek=inW.filter(e=>isEiki(e)&&!isRel(e)).sort((a,b)=>(b.m.length===1)-(a.m.length===1)).slice(0,4).sort((a,b)=>a.d<b.d?-1:1);
@@ -195,8 +194,7 @@ W.forEach((w,i)=>{
   const right=[ek.length?`<h3>EIKI</h3>${ek.map(e=>li(e)).join('')}`:'',rec.length?`<h3${ek.length?' style="margin-top:18px"':''}>記録・記念日</h3>${rec.map(e=>li(e)).join('')}`:''].join('');
   inner=`<div class="c-top">${num}${meta}</div>
    <div class="c-ph" data-ph></div>
-   <div class="c-body"><div class="c-col"><h3>リリース</h3>${rel.length?rel.map(e=>li(e,true)).join(''):'<div class="c-li">この時期のリリースはなし</div>'}</div>${right?`<div class="c-col">${right}</div>`:''}</div>
-   <div class="c-ft"><span>MAZZEL EIKI · デビューから100日ごと</span><span>${pageNo}</span></div>`;
+   <div class="c-body"><div class="c-col"><h3>リリース</h3>${rel.length?rel.map(e=>li(e,true)).join(''):'<div class="c-li">この時期のリリースはなし</div>'}</div>${right?`<div class="c-col">${right}</div>`:''}</div>`;
  }
  html+=`<div class="slot" data-id="${w.id}"><div class="fr"><div class="card${w.cover?' cover':''}" id="card-${w.id}" style="background:${grad(col.c)};--c:${col.k}">${inner}</div></div>
   <div class="ctl"><button data-a="prev" aria-label="前の写真">◀</button><button data-a="next" aria-label="次の写真">▶</button><button data-a="up" aria-label="写す位置を上へ">↑</button><button data-a="down" aria-label="写す位置を下へ">↓</button><button class="own" data-a="own">手持ちの写真</button><input type="file" accept="image/*" hidden data-own><button class="sv" data-a="save">保存</button><span class="cap"></span></div></div>`;
