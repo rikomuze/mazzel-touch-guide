@@ -63,6 +63,14 @@ body.f-hana .c-li b,body.f-yomogi .c-li b{-webkit-text-stroke:.6px currentColor;
 body.f-hana .c-col h3,body.f-yomogi .c-col h3{font-size:22px}
 .fsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .fsel button[aria-pressed=true]{background:#161616;color:#fff;border-color:#161616}
+
+.cover .c-hb{margin:26px 0 0;font-size:104px;line-height:1.02;font-weight:900;letter-spacing:-1px}
+.cover .c-today{margin:26px 0 0;font-size:40px;line-height:1.2;font-weight:700}
+.cover .c-tn{font-size:96px;font-weight:900;letter-spacing:-2px;margin:0 6px;vertical-align:-4px}
+.cover .c-ph{height:600px;margin-top:40px}
+body.f-hana .c-hb,body.f-yomogi .c-hb{-webkit-text-stroke:2px currentColor}
+body.f-hana .c-tn,body.f-yomogi .c-tn{-webkit-text-stroke:2.5px currentColor}
+.ctl .own{font-size:13px}
 footer{max-width:1180px;margin:0 auto;padding:20px 16px 50px;font-size:13px;opacity:.75}
 </style>
 </head>
@@ -77,7 +85,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px 16px 50px;font-size:13px;opac
  </div>
  <button id="all">ぜんぶ保存</button>
  <span class="st" id="st"></span>
- <p>カードは1080×1350pxの画像で保存できます。「花とちょうちょ」を押すと、フォントのファイル（hanatotyoutyo フォルダの中の .ttf か .otf）を選べます。ファイルはこの端末の中で読むだけで、どこにも送られません。一度選ぶと、この端末のこのブラウザでは次から自動で使えます。写真は年表から引いた候補を「◀ ▶」で切り替え、「↑ ↓」で写す位置を調整できます。リリースはすべて載せ、出来事が多い時期はEIKIの出来事を4件、記録を3件までに絞っています。</p>
+ <p>カードは1080×1350pxの画像で保存できます。「花とちょうちょ」を押すと、フォントのファイル（hanatotyoutyo フォルダの中の .ttf か .otf）を選べます。ファイルはこの端末の中で読むだけで、どこにも送られません。一度選ぶと、この端末のこのブラウザでは次から自動で使えます。写真は年表から引いた候補を「◀ ▶」で切り替え、「↑ ↓」で写す位置を調整できます。「手持ちの写真」から、自分の写真に差し替えることもできます（写真はこの端末の中だけで使われます）。リリースはすべて載せ、出来事が多い時期はEIKIの出来事を4件、記録を3件までに絞っています。</p>
 </div>
 <div class="grid" id="grid"></div>
 <footer id="foot"></footer>
@@ -166,10 +174,9 @@ W.forEach((w,i)=>{
  let inner;
  if(w.cover){
   const bday=jst.getUTCMonth()===11&&jst.getUTCDate()===6;
-  inner=`<div class="c-meta" style="text-align:left">MAZZEL EIKI<b>デビューから100日ごと</b></div>
-   <div class="c-big">${TN}<small>日目</small></div>
-   <h2>${bday?'EIKI、お誕生日おめでとう':'きょうでデビューから'+TN+'日目'}</h2>
-   <p>${dot(D0)} デビュー → ${dot(new Date(TODAY).toISOString().slice(0,10))}</p>
+  inner=`<div class="c-meta" style="text-align:left">MAZZEL EIKI</div>
+   ${bday?`<h2 class="c-hb">HAPPY BIRTHDAY<br>EIKI！！</h2>`:''}
+   <p class="c-today">今日はデビューから<span class="c-tn">${TN}</span>日目</p>
    <div class="c-ph" data-ph></div>
    <div style="flex:1"></div>
    <div class="c-ft"><span>MAZZEL EIKI · 100日ごと</span><span>${pageNo}</span></div>`;
@@ -188,12 +195,13 @@ W.forEach((w,i)=>{
    <div class="c-ft"><span>MAZZEL EIKI · デビューから100日ごと</span><span>${pageNo}</span></div>`;
  }
  html+=`<div class="slot" data-id="${w.id}"><div class="fr"><div class="card${w.cover?' cover':''}" id="card-${w.id}" style="background:${grad(col.c)};--c:${col.k}">${inner}</div></div>
-  <div class="ctl"><button data-a="prev" aria-label="前の写真">◀</button><button data-a="next" aria-label="次の写真">▶</button><button data-a="up" aria-label="写す位置を上へ">↑</button><button data-a="down" aria-label="写す位置を下へ">↓</button><button class="sv" data-a="save">保存</button><span class="cap"></span></div></div>`;
+  <div class="ctl"><button data-a="prev" aria-label="前の写真">◀</button><button data-a="next" aria-label="次の写真">▶</button><button data-a="up" aria-label="写す位置を上へ">↑</button><button data-a="down" aria-label="写す位置を下へ">↓</button><button class="own" data-a="own">手持ちの写真</button><input type="file" accept="image/*" hidden data-own><button class="sv" data-a="save">保存</button><span class="cap"></span></div></div>`;
 });
 document.getElementById('grid').innerHTML=html;
 
 function paint(id){
  const s=state[id],slot=document.querySelector(`.slot[data-id="${id}"]`),ph=slot.querySelector('[data-ph]'),cap=slot.querySelector('.cap');
+ if(s.own&&s.i===-1){ph.style.backgroundImage=`url('${s.own}')`;ph.style.backgroundPosition=`50% ${s.y}%`;ph.innerHTML='';cap.textContent='手持ちの写真（◀ ▶で年表の写真に戻せます）';return}
  if(!s.cs.length){ph.style.backgroundImage='';ph.innerHTML='<div class="none">この時期の写真は年表にありません</div>';cap.textContent='写真の候補なし';return}
  const c=s.cs[s.i];
  ph.style.backgroundImage=`url('${BASE+c.p}')`;ph.style.backgroundPosition=`50% ${s.y}%`;
@@ -211,9 +219,11 @@ async function save(id){
 document.getElementById('grid').addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b)return;const id=b.closest('.slot').dataset.id,s=state[id];
  if(b.dataset.a==='save'){b.disabled=true;try{await save(id)}catch(e){st.textContent='保存できませんでした：'+e.message}b.disabled=false;return}
- if(!s.cs.length)return;
- if(b.dataset.a==='next')s.i=(s.i+1)%s.cs.length;
- if(b.dataset.a==='prev')s.i=(s.i-1+s.cs.length)%s.cs.length;
+ if(b.dataset.a==='own'){b.nextElementSibling.click();return}
+ const L=s.cs.length,lo=s.own?-1:0;
+ if(!L&&!s.own)return;
+ if(b.dataset.a==='next')s.i=s.i+1>=L?lo:s.i+1;
+ if(b.dataset.a==='prev')s.i=s.i-1<lo?Math.max(L-1,lo):s.i-1;
  if(b.dataset.a==='up')s.y=Math.max(0,s.y-10);
  if(b.dataset.a==='down')s.y=Math.min(100,s.y+10);
  paint(id);
@@ -255,6 +265,12 @@ fbs.forEach(b=>b.addEventListener('click',async()=>{
 }));
 (async()=>{try{const f=localStorage.getItem('eikiCardFont');if(f==='hana'){if(await ensureHana())setFont('hana')}else if(f)setFont(f)}catch(_){}})();
 W.forEach(w=>paint(w.id));
+/* 手持ちの写真：端末の中だけで読み込み、この端末のブラウザに保存 */
+document.querySelectorAll('input[data-own]').forEach(inp=>inp.addEventListener('change',async()=>{
+ const f=inp.files[0];if(!f)return;const id=inp.closest('.slot').dataset.id,s=state[id];
+ s.own=URL.createObjectURL(f);s.i=-1;s.y=30;paint(id);try{await idbPut('own-'+id,f)}catch(_){}inp.value='';}));
+(async()=>{for(const w of W){try{const f=await idbGet('own-'+w.id);if(f){const s=state[w.id];s.own=URL.createObjectURL(f);s.i=-1;paint(w.id)}}catch(_){}}})();
+
 new ResizeObserver(fit).observe(document.getElementById('grid'));fit();
 document.getElementById('foot').textContent=`出来事と写真は「MAZZEL年表」（非公式ファンサイト、${N.updated}更新）から、開いたときに読み込んでいます。カードの色は各曲のジャケット画像から取りました。`;
 })();
