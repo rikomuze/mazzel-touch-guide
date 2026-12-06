@@ -6,7 +6,7 @@
 <title>EIKI 100日ごとカード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Yomogi&display=swap" rel="stylesheet">
 <style>
 /* 画像書き出し用のカード作成ページ。カードは 1080×1350（4:5）で作り、画面では縮小して並べる */
 :root{--ink:#161616}
@@ -50,15 +50,32 @@ button:focus-visible{outline:2px solid #161616;outline-offset:2px}
 .cover h2{margin:34px 0 0;font-size:64px;line-height:1.15;font-weight:900}
 .cover p{margin:18px 0 0;font-size:28px;line-height:1.6}
 .cover .c-ph{height:520px;margin-top:44px}
+
+/* 手書きフォント：花とちょうちょは端末に入っているものを使う（ファイルは同梱しない）。1ウエイトなので太字は使わず、大きさと縁取りで強弱をつける */
+@font-face{font-family:"HanaChou";src:local("花とちょうちょ"),local("HanaToChoucho"),local("Hanatotyoutyo"),local("hanatotyoutyo"),local("花とちょうちょ Regular")}
+body.f-hana .card{font-family:"HanaChou","Zen Kaku Gothic New",sans-serif}
+body.f-yomogi .card{font-family:"Yomogi","Zen Kaku Gothic New",sans-serif}
+body.f-hana .card *,body.f-yomogi .card *{font-weight:400!important}
+body.f-hana .c-num,body.f-yomogi .c-num,body.f-hana .c-big,body.f-yomogi .c-big{-webkit-text-stroke:4px currentColor;letter-spacing:0}
+body.f-hana .c-meta b,body.f-yomogi .c-meta b,body.f-hana .cover h2,body.f-yomogi .cover h2{-webkit-text-stroke:1.2px currentColor}
+body.f-hana .c-li b,body.f-yomogi .c-li b{-webkit-text-stroke:.6px currentColor;font-size:25px}
+body.f-hana .c-col h3,body.f-yomogi .c-col h3{font-size:22px}
+.fsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fsel button[aria-pressed=true]{background:#161616;color:#fff;border-color:#161616}
 footer{max-width:1180px;margin:0 auto;padding:20px 16px 50px;font-size:13px;opacity:.75}
 </style>
 </head>
 <body>
 <div class="top">
  <h1>EIKI 100日ごとカード</h1>
+ <div class="fsel" role="group" aria-label="カードのフォント">フォント
+  <button data-f="" aria-pressed="true">ゴシック</button>
+  <button data-f="hana" aria-pressed="false">花とちょうちょ</button>
+  <button data-f="yomogi" aria-pressed="false">よもぎ（無料の手書き）</button>
+ </div>
  <button id="all">ぜんぶ保存</button>
  <span class="st" id="st"></span>
- <p>カードは1080×1350pxの画像で保存できます。写真は年表から引いた候補を「◀ ▶」で切り替え、「↑ ↓」で写す位置を調整できます。リリースはすべて載せ、出来事が多い時期はEIKIの出来事を4件、記録を3件までに絞っています。</p>
+ <p>カードは1080×1350pxの画像で保存できます。「花とちょうちょ」は、このページを開いている端末にフォントが入っているときだけ使えます（有料フォントなので、ページには含めていません）。写真は年表から引いた候補を「◀ ▶」で切り替え、「↑ ↓」で写す位置を調整できます。リリースはすべて載せ、出来事が多い時期はEIKIの出来事を4件、記録を3件までに絞っています。</p>
 </div>
 <div class="grid" id="grid"></div>
 <footer id="foot"></footer>
@@ -184,6 +201,7 @@ function paint(id){
 }
 function fit(){document.querySelectorAll('.slot').forEach(sl=>{const f=sl.querySelector('.fr');sl.querySelector('.card').style.transform=`scale(${f.clientWidth/1080})`})}
 async function save(id){
+ try{await document.fonts.ready}catch(_){}
  const el=document.getElementById('card-'+id);
  const cv=await html2canvas(el,{scale:1,useCORS:true,backgroundColor:null,width:1080,height:1350,windowWidth:1200,onclone:d=>{const c=d.getElementById('card-'+id);c.style.transform='none';c.parentNode.style.cssText='position:static;overflow:visible;aspect-ratio:auto;width:1080px;height:1350px'}});
  const a=document.createElement('a');a.download=`eiki-${id}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
@@ -199,6 +217,21 @@ document.getElementById('grid').addEventListener('click',async ev=>{
  paint(id);
 });
 document.getElementById('all').addEventListener('click',async()=>{for(const w of W){st.textContent=`保存中… ${w.id}`;try{await save(w.id)}catch(e){}await new Promise(r=>setTimeout(r,500))}st.textContent='保存しました'});
+
+/* font switch */
+const hasFont=name=>{const c=document.createElement('canvas').getContext('2d');const s='あいうえお花とちょうちょ1300';c.font='40px monospace';const a=c.measureText(s).width;c.font=`40px "${name}",monospace`;return c.measureText(s).width!==a};
+const fbs=[...document.querySelectorAll('.fsel button')];
+fbs.forEach(b=>b.addEventListener('click',async()=>{
+ const f=b.dataset.f;
+ if(f==='hana'){try{await document.fonts.load('40px "HanaChou"','花とちょうちょ')}catch(_){}
+  if(!hasFont('HanaChou')){st.textContent='この端末に「花とちょうちょ」が見つかりませんでした。フォントを入れたパソコンで開いてください。';return}}
+ if(f==='yomogi'){try{await document.fonts.load('40px "Yomogi"','あ')}catch(_){}}
+ fbs.forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.body.classList.remove('f-hana','f-yomogi');if(f)document.body.classList.add('f-'+f);
+ st.textContent='';
+ try{localStorage.setItem('eikiCardFont',f)}catch(_){}
+}));
+try{const f=localStorage.getItem('eikiCardFont');if(f){const b=fbs.find(x=>x.dataset.f===f);b&&b.click()}}catch(_){}
 W.forEach(w=>paint(w.id));
 new ResizeObserver(fit).observe(document.getElementById('grid'));fit();
 document.getElementById('foot').textContent=`出来事と写真は「MAZZEL年表」（非公式ファンサイト、${N.updated}更新）から、開いたときに読み込んでいます。カードの色は各曲のジャケット画像から取りました。`;
