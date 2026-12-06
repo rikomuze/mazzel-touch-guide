@@ -71,6 +71,10 @@ body.f-hana .c-col h3,body.f-yomogi .c-col h3{font-size:22px}
 body.f-hana .c-hb,body.f-yomogi .c-hb{-webkit-text-stroke:2px currentColor}
 body.f-hana .c-tn,body.f-yomogi .c-tn{-webkit-text-stroke:2.5px currentColor}
 .ctl .own{font-size:13px}
+
+/* 大きな数字（100、200…と表紙の1300）はフォントを切り替えてもゴシックのまま */
+body .card .c-num:not(.w),body .card .c-tn{font-family:"Zen Kaku Gothic New",sans-serif!important;font-weight:900!important;-webkit-text-stroke:0!important}
+body .card .c-num:not(.w){letter-spacing:-8px!important}
 footer{max-width:1180px;margin:0 auto;padding:20px 16px 50px;font-size:13px;opacity:.75}
 </style>
 </head>
